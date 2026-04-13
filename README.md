@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Todo App
+
+A beautifully polished todo app with drag-and-drop reordering, inline editing, and expandable notes. Airbnb-inspired design system with light/dark mode.
+
+## Features
+
+- **Drag-and-drop reordering** with smooth animations (powered by @dnd-kit)
+- **Inline editing** — double-click any task to edit it in place
+- **Expandable notes** — click the chevron to add details to any task
+- **Light/dark mode** toggle with smooth transition
+- **Persistent storage** — everything saves to SQLite, survives page refresh
+- **Keyboard accessible** — tab navigation, Enter/Escape for editing, focus-visible rings
+- **Responsive** — works on desktop and mobile
+- **44px touch targets** — meets accessibility guidelines
+
+## Tech Stack
+
+- **Next.js 16** (App Router, React Server Components)
+- **React 19** with TypeScript
+- **SQLite** via better-sqlite3 (zero-config, file-based)
+- **Tailwind CSS 4** with CSS custom properties for theming
+- **@dnd-kit** for accessible drag-and-drop
+- **Vitest** + React Testing Library for tests
+- **GitHub Actions** CI pipeline
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Design System
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app follows an Airbnb-inspired design system documented in `DESIGN.md`:
 
-## Learn More
+- **Font:** Plus Jakarta Sans (closest free match to Airbnb Cereal)
+- **Accent:** #FF385C (Rausch Coral)
+- **Cards:** 12px border radius with layered shadows
+- **Spacing:** 8px base unit, spacious density
+- **Motion:** 200ms ease-out transitions, no spring/bounce
 
-To learn more about Next.js, take a look at the following resources:
+## Running Tests
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/
+    api/todos/route.ts   — REST API (GET, POST, PUT, PATCH, DELETE)
+    globals.css           — Design tokens and animations
+    layout.tsx            — Root layout with Plus Jakarta Sans
+    page.tsx              — Main app (DnD, inline edit, notes, theme toggle)
+  lib/
+    db.ts                 — SQLite database layer
+data/
+  todos.db               — SQLite database file
+test/
+  db.test.ts             — Database operation tests
+DESIGN.md                — Design system documentation
+```

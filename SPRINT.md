@@ -9,12 +9,12 @@ Format: "User can [action] and [observable result]."
 
 | # | Criterion | Status |
 |---|-----------|--------|
-| 1 | User can type a task and press Enter, and see it appear at the bottom of the list | not started |
-| 2 | User can click a todo to mark it complete, and see it visually crossed out with a strikethrough | not started |
-| 3 | User can click a delete button on a todo, and see it disappear from the list | not started |
-| 4 | User can refresh the page and see all their todos preserved exactly as they left them | not started |
+| 1 | User can type a task and press Enter, and see it appear at the bottom of the list | confirmed |
+| 2 | User can click a todo to mark it complete, and see it visually crossed out with a strikethrough | confirmed |
+| 3 | User can click a delete button on a todo, and see it disappear from the list | confirmed |
+| 4 | User can refresh the page and see all their todos preserved exactly as they left them | confirmed |
 
-Status values: `not started` | `in progress` | `confirmed`
+Status values: `confirmed` | `in progress` | `confirmed`
 
 ## Non-Goals
 
