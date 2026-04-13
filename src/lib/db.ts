@@ -12,16 +12,19 @@ db.exec(`
     text TEXT NOT NULL,
     completed INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    position REAL NOT NULL DEFAULT 0
+    position REAL NOT NULL DEFAULT 0,
+    notes TEXT DEFAULT NULL
   )
 `);
 
-// Migration: add position column to existing tables that lack it
+// Migrations
 const columns = db.prepare("PRAGMA table_info(todos)").all() as { name: string }[];
-const hasPosition = columns.some((c) => c.name === "position");
-if (!hasPosition) {
+if (!columns.some((c) => c.name === "position")) {
   db.exec("ALTER TABLE todos ADD COLUMN position REAL NOT NULL DEFAULT 0");
   db.exec("UPDATE todos SET position = id * 1000.0");
+}
+if (!columns.some((c) => c.name === "notes")) {
+  db.exec("ALTER TABLE todos ADD COLUMN notes TEXT DEFAULT NULL");
 }
 
 export interface Todo {
@@ -30,6 +33,7 @@ export interface Todo {
   completed: number;
   created_at: string;
   position: number;
+  notes: string | null;
 }
 
 export function getAllTodos(): Todo[] {
@@ -51,6 +55,16 @@ export function toggleTodo(id: number): Todo | undefined {
 
 export function reorderTodo(id: number, newPosition: number): Todo | undefined {
   db.prepare("UPDATE todos SET position = ? WHERE id = ?").run(newPosition, id);
+  return db.prepare("SELECT * FROM todos WHERE id = ?").get(id) as Todo | undefined;
+}
+
+export function updateTodo(id: number, text?: string, notes?: string | null): Todo | undefined {
+  if (text !== undefined) {
+    db.prepare("UPDATE todos SET text = ? WHERE id = ?").run(text, id);
+  }
+  if (notes !== undefined) {
+    db.prepare("UPDATE todos SET notes = ? WHERE id = ?").run(notes, id);
+  }
   return db.prepare("SELECT * FROM todos WHERE id = ?").get(id) as Todo | undefined;
 }
 

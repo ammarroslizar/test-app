@@ -27,6 +27,7 @@ interface Todo {
   completed: number;
   created_at: string;
   position: number;
+  notes: string | null;
 }
 
 function GripIcon() {
@@ -51,13 +52,22 @@ function SortableTodo({
   todo,
   onToggle,
   onRemove,
+  onUpdate,
   isRemoving,
 }: {
   todo: Todo;
   onToggle: (id: number) => void;
   onRemove: (id: number) => void;
+  onUpdate: (id: number, text?: string, notes?: string | null) => void;
   isRemoving: boolean;
 }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editText, setEditText] = useState(todo.text);
+  const [expanded, setExpanded] = useState(false);
+  const [notesText, setNotesText] = useState(todo.notes || "");
+  const editInputRef = useRef<HTMLInputElement>(null);
+  const notesRef = useRef<HTMLTextAreaElement>(null);
+
   const {
     attributes,
     listeners,
@@ -83,80 +93,161 @@ function SortableTodo({
     borderRadius: "var(--radius-card)",
   };
 
+  useEffect(() => {
+    if (isEditing && editInputRef.current) {
+      editInputRef.current.focus();
+      editInputRef.current.select();
+    }
+  }, [isEditing]);
+
+  useEffect(() => {
+    if (expanded && notesRef.current) {
+      notesRef.current.focus();
+    }
+  }, [expanded]);
+
+  function startEdit() {
+    if (todo.completed) return;
+    setEditText(todo.text);
+    setIsEditing(true);
+  }
+
+  function saveEdit() {
+    const trimmed = editText.trim();
+    if (trimmed && trimmed !== todo.text) {
+      onUpdate(todo.id, trimmed);
+    }
+    setIsEditing(false);
+  }
+
+  function cancelEdit() {
+    setEditText(todo.text);
+    setIsEditing(false);
+  }
+
+  function saveNotes() {
+    const val = notesText.trim() || null;
+    if (val !== todo.notes) {
+      onUpdate(todo.id, undefined, val);
+    }
+  }
+
+  const hasNotes = !!todo.notes;
+
   return (
     <li
       ref={setNodeRef}
       style={style}
-      className={`todo-item flex items-center gap-4 p-4 ${
-        isDragging ? "z-10" : ""
-      }`}
+      className={`todo-item group flex flex-col ${isDragging ? "z-10" : ""}`}
     >
-      <button
-        className="cursor-grab active:cursor-grabbing touch-none p-2 -m-2 rounded-[var(--radius-input)] transition-colors duration-200 min-w-[44px] min-h-[44px] flex items-center justify-center"
-        style={{
-          color: "var(--color-text-disabled)",
-        }}
-        {...attributes}
-        {...listeners}
-      >
-        <GripIcon />
-      </button>
-      <button
-        onClick={() => onToggle(todo.id)}
-        className="checkbox-btn w-5 h-5 rounded flex items-center justify-center transition-all duration-200 border-2 relative after:absolute after:inset-[-12px] after:content-['']"
-        style={{
-          backgroundColor: todo.completed ? "var(--color-accent)" : "transparent",
-          borderColor: todo.completed ? "var(--color-accent)" : "var(--color-border)",
-        }}
-      >
-        {todo.completed ? (
-          <svg
-            className="w-3 h-3 text-white"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={3}
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-        ) : null}
-      </button>
-      <span
-        className="flex-1 transition-all duration-200"
-        style={{
-          color: todo.completed ? "var(--color-text-disabled)" : "var(--color-text)",
-          textDecoration: todo.completed ? "line-through" : "none",
-          fontSize: "16px",
-          fontWeight: 400,
-        }}
-      >
-        {todo.text}
-      </span>
-      <button
-        onClick={() => onRemove(todo.id)}
-        className="p-3 -m-2 rounded-[var(--radius-input)] transition-all duration-200"
-        style={{ color: "var(--color-text-secondary)" }}
-        onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-error)")}
-        onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-secondary)")}
-      >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
+      <div className="flex items-center gap-4 p-4">
+        <button
+          className="cursor-grab active:cursor-grabbing touch-none rounded-[var(--radius-input)] transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100 w-0 group-hover:w-6 overflow-hidden shrink-0"
+          style={{ color: "var(--color-text-disabled)" }}
+          {...attributes}
+          {...listeners}
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M6 18L18 6M6 6l12 12"
+          <GripIcon />
+        </button>
+        <button
+          onClick={() => onToggle(todo.id)}
+          className="checkbox-btn w-5 h-5 rounded flex items-center justify-center transition-all duration-200 border-2 relative after:absolute after:inset-[-12px] after:content-['']"
+          style={{
+            backgroundColor: todo.completed ? "var(--color-accent)" : "transparent",
+            borderColor: todo.completed ? "var(--color-accent)" : "var(--color-border)",
+          }}
+        >
+          {todo.completed ? (
+            <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+            </svg>
+          ) : null}
+        </button>
+        {isEditing ? (
+          <input
+            ref={editInputRef}
+            type="text"
+            value={editText}
+            onChange={(e) => setEditText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") saveEdit();
+              if (e.key === "Escape") cancelEdit();
+            }}
+            onBlur={saveEdit}
+            className="flex-1 px-2 py-1 outline-none"
+            style={{
+              backgroundColor: "transparent",
+              borderBottom: "2px solid var(--color-accent)",
+              color: "var(--color-text)",
+              fontSize: "16px",
+            }}
           />
-        </svg>
-      </button>
+        ) : (
+          <span
+            className="flex-1 transition-all duration-200 cursor-text"
+            style={{
+              color: todo.completed ? "var(--color-text-disabled)" : "var(--color-text)",
+              textDecoration: todo.completed ? "line-through" : "none",
+              fontSize: "16px",
+              fontWeight: 400,
+            }}
+            onDoubleClick={startEdit}
+          >
+            {todo.text}
+          </span>
+        )}
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="p-2 -m-1 rounded-[var(--radius-input)] transition-all duration-200"
+          style={{ color: hasNotes ? "var(--color-text-secondary)" : "var(--color-text-disabled)" }}
+          title={expanded ? "Hide notes" : "Add notes"}
+        >
+            <svg
+              className="w-4 h-4 transition-transform duration-200"
+              style={{ transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        <button
+          onClick={() => onRemove(todo.id)}
+          className="p-3 -m-2 rounded-[var(--radius-input)] transition-all duration-200"
+          style={{ color: "var(--color-text-secondary)" }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-error)")}
+          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-secondary)")}
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div
+        className="overflow-hidden transition-all duration-200 ease-out"
+        style={{ maxHeight: expanded ? "200px" : "0px" }}
+      >
+        <div className="px-4 pb-4 pt-0">
+          <textarea
+            ref={notesRef}
+            value={notesText}
+            onChange={(e) => setNotesText(e.target.value)}
+            onBlur={saveNotes}
+            placeholder="Add notes..."
+            rows={3}
+            className="w-full px-3 py-2 outline-none resize-none"
+            style={{
+              backgroundColor: "var(--color-bg)",
+              border: "1px solid var(--color-border)",
+              borderRadius: "var(--radius-input)",
+              color: "var(--color-text)",
+              fontSize: "14px",
+            }}
+          />
+        </div>
+      </div>
     </li>
   );
 }
@@ -295,6 +386,19 @@ export default function Home() {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id }),
+    });
+    const updated = await res.json();
+    setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+  }, []);
+
+  const update = useCallback(async (id: number, text?: string, notes?: string | null) => {
+    const body: Record<string, unknown> = { id };
+    if (text !== undefined) body.text = text;
+    if (notes !== undefined) body.notes = notes;
+    const res = await fetch("/api/todos", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
     const updated = await res.json();
     setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
@@ -442,6 +546,7 @@ export default function Home() {
                     todo={todo}
                     onToggle={toggle}
                     onRemove={remove}
+                    onUpdate={update}
                     isRemoving={removingId === todo.id}
                   />
                 </div>
