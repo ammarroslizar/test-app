@@ -29,7 +29,7 @@ export async function PUT(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   const { id, position } = await request.json();
-  if (!id || typeof id !== "number" || typeof position !== "number") {
+  if (!id || typeof id !== "number" || !Number.isFinite(position)) {
     return NextResponse.json({ error: "Valid id and position are required" }, { status: 400 });
   }
   const todo = reorderTodo(id, position);
