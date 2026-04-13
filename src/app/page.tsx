@@ -369,9 +369,8 @@ export default function Home() {
       <div className="max-w-[540px] mx-auto">
         <div className="flex items-center justify-between mb-8">
           <h1
-            className="font-bold"
+            className="font-bold text-2xl md:text-[32px]"
             style={{
-              fontSize: "32px",
               color: "var(--color-text)",
               letterSpacing: "-0.02em",
             }}
