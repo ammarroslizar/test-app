@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAllTodos, createTodo, toggleTodo, deleteTodo } from "@/lib/db";
+import { getAllTodos, createTodo, toggleTodo, reorderTodo, deleteTodo } from "@/lib/db";
 
 export async function GET() {
   const todos = getAllTodos();
@@ -21,6 +21,18 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Valid id is required" }, { status: 400 });
   }
   const todo = toggleTodo(id);
+  if (!todo) {
+    return NextResponse.json({ error: "Todo not found" }, { status: 404 });
+  }
+  return NextResponse.json(todo);
+}
+
+export async function PATCH(request: NextRequest) {
+  const { id, position } = await request.json();
+  if (!id || typeof id !== "number" || typeof position !== "number") {
+    return NextResponse.json({ error: "Valid id and position are required" }, { status: 400 });
+  }
+  const todo = reorderTodo(id, position);
   if (!todo) {
     return NextResponse.json({ error: "Todo not found" }, { status: 404 });
   }

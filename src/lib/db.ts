@@ -11,29 +11,46 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     text TEXT NOT NULL,
     completed INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    position REAL NOT NULL DEFAULT 0
   )
 `);
+
+// Migration: add position column to existing tables that lack it
+const columns = db.prepare("PRAGMA table_info(todos)").all() as { name: string }[];
+const hasPosition = columns.some((c) => c.name === "position");
+if (!hasPosition) {
+  db.exec("ALTER TABLE todos ADD COLUMN position REAL NOT NULL DEFAULT 0");
+  db.exec("UPDATE todos SET position = id * 1000.0");
+}
 
 export interface Todo {
   id: number;
   text: string;
   completed: number;
   created_at: string;
+  position: number;
 }
 
 export function getAllTodos(): Todo[] {
-  return db.prepare("SELECT * FROM todos ORDER BY created_at DESC").all() as Todo[];
+  return db.prepare("SELECT * FROM todos ORDER BY position ASC").all() as Todo[];
 }
 
 export function createTodo(text: string): Todo {
-  const stmt = db.prepare("INSERT INTO todos (text) VALUES (?)");
-  const result = stmt.run(text);
+  const minPos = db.prepare("SELECT MIN(position) as min_pos FROM todos").get() as { min_pos: number | null };
+  const newPosition = (minPos.min_pos ?? 0) - 1000.0;
+  const stmt = db.prepare("INSERT INTO todos (text, position) VALUES (?, ?)");
+  const result = stmt.run(text, newPosition);
   return db.prepare("SELECT * FROM todos WHERE id = ?").get(result.lastInsertRowid) as Todo;
 }
 
 export function toggleTodo(id: number): Todo | undefined {
   db.prepare("UPDATE todos SET completed = CASE WHEN completed = 0 THEN 1 ELSE 0 END WHERE id = ?").run(id);
+  return db.prepare("SELECT * FROM todos WHERE id = ?").get(id) as Todo | undefined;
+}
+
+export function reorderTodo(id: number, newPosition: number): Todo | undefined {
+  db.prepare("UPDATE todos SET position = ? WHERE id = ?").run(newPosition, id);
   return db.prepare("SELECT * FROM todos WHERE id = ?").get(id) as Todo | undefined;
 }
 
