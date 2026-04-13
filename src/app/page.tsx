@@ -32,7 +32,8 @@ interface Todo {
 function GripIcon() {
   return (
     <svg
-      className="w-4 h-4 text-zinc-400 dark:text-zinc-600"
+      className="w-4 h-4"
+      style={{ color: "var(--color-text-disabled)" }}
       viewBox="0 0 16 16"
       fill="currentColor"
     >
@@ -67,8 +68,8 @@ function SortableTodo({
   } = useSortable({
     id: todo.id,
     transition: {
-      duration: 300,
-      easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      duration: 200,
+      easing: "ease-out",
     },
   });
 
@@ -76,19 +77,25 @@ function SortableTodo({
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.4 : isRemoving ? 0 : 1,
-    scale: isRemoving ? "0.95" : "1",
+    scale: isRemoving ? "0.97" : "1",
+    backgroundColor: "var(--color-surface)",
+    boxShadow: "var(--shadow-card)",
+    borderRadius: "var(--radius-card)",
   };
 
   return (
     <li
       ref={setNodeRef}
       style={style}
-      className={`todo-item flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 ${
+      className={`todo-item flex items-center gap-4 p-4 ${
         isDragging ? "z-10" : ""
       }`}
     >
       <button
-        className="cursor-grab active:cursor-grabbing touch-none p-1 -m-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        className="cursor-grab active:cursor-grabbing touch-none p-1 -m-1 rounded-[var(--radius-input)] transition-colors duration-200"
+        style={{
+          color: "var(--color-text-disabled)",
+        }}
         {...attributes}
         {...listeners}
       >
@@ -96,11 +103,11 @@ function SortableTodo({
       </button>
       <button
         onClick={() => onToggle(todo.id)}
-        className={`checkbox-btn w-5 h-5 rounded border-2 flex items-center justify-center transition-all duration-200 ${
-          todo.completed
-            ? "bg-blue-600 border-blue-600"
-            : "border-zinc-300 dark:border-zinc-600 hover:border-blue-400"
-        }`}
+        className="checkbox-btn w-5 h-5 rounded flex items-center justify-center transition-all duration-200 border-2"
+        style={{
+          backgroundColor: todo.completed ? "var(--color-accent)" : "transparent",
+          borderColor: todo.completed ? "var(--color-accent)" : "var(--color-border)",
+        }}
       >
         {todo.completed ? (
           <svg
@@ -119,17 +126,22 @@ function SortableTodo({
         ) : null}
       </button>
       <span
-        className={`flex-1 transition-all duration-200 ${
-          todo.completed
-            ? "line-through text-zinc-400 dark:text-zinc-600"
-            : "text-zinc-900 dark:text-zinc-100"
-        }`}
+        className="flex-1 transition-all duration-200"
+        style={{
+          color: todo.completed ? "var(--color-text-disabled)" : "var(--color-text)",
+          textDecoration: todo.completed ? "line-through" : "none",
+          fontSize: "16px",
+          fontWeight: 400,
+        }}
       >
         {todo.text}
       </span>
       <button
         onClick={() => onRemove(todo.id)}
-        className="text-zinc-400 hover:text-red-500 transition-colors"
+        className="p-1 rounded-[var(--radius-input)] transition-all duration-200"
+        style={{ color: "var(--color-text-secondary)" }}
+        onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-error)")}
+        onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-secondary)")}
       >
         <svg
           className="w-4 h-4"
@@ -151,16 +163,24 @@ function SortableTodo({
 
 function DragOverlayContent({ todo }: { todo: Todo }) {
   return (
-    <li className="flex items-center gap-3 p-3 bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 shadow-xl scale-[1.03] rotate-[1deg] list-none">
-      <div className="p-1 -m-1">
+    <li
+      className="flex items-center gap-4 p-4 list-none"
+      style={{
+        backgroundColor: "var(--color-surface)",
+        borderRadius: "var(--radius-card)",
+        boxShadow: "var(--shadow-drag)",
+        transform: "scale(1.02)",
+      }}
+    >
+      <div className="p-1 -m-1" style={{ color: "var(--color-text-disabled)" }}>
         <GripIcon />
       </div>
       <div
-        className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
-          todo.completed
-            ? "bg-blue-600 border-blue-600"
-            : "border-zinc-300 dark:border-zinc-600"
-        }`}
+        className="w-5 h-5 rounded flex items-center justify-center border-2"
+        style={{
+          backgroundColor: todo.completed ? "var(--color-accent)" : "transparent",
+          borderColor: todo.completed ? "var(--color-accent)" : "var(--color-border)",
+        }}
       >
         {todo.completed ? (
           <svg
@@ -179,15 +199,56 @@ function DragOverlayContent({ todo }: { todo: Todo }) {
         ) : null}
       </div>
       <span
-        className={`flex-1 ${
-          todo.completed
-            ? "line-through text-zinc-400 dark:text-zinc-600"
-            : "text-zinc-900 dark:text-zinc-100"
-        }`}
+        className="flex-1"
+        style={{
+          color: todo.completed ? "var(--color-text-disabled)" : "var(--color-text)",
+          textDecoration: todo.completed ? "line-through" : "none",
+          fontSize: "16px",
+        }}
       >
         {todo.text}
       </span>
     </li>
+  );
+}
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = saved ? saved === "dark" : prefersDark;
+    setDark(isDark);
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  }, []);
+
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.add("theme-transition");
+    document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
+    localStorage.setItem("theme", next ? "dark" : "light");
+    setTimeout(() => document.documentElement.classList.remove("theme-transition"), 350);
+  }
+
+  return (
+    <button
+      onClick={toggle}
+      className="p-2 rounded-[var(--radius-input)] transition-all duration-200"
+      style={{ color: "var(--color-text-secondary)" }}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+    >
+      {dark ? (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      ) : (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      )}
+    </button>
   );
 }
 
@@ -226,38 +287,30 @@ export default function Home() {
     setNewTodoId(todo.id);
     setTodos([todo, ...todos]);
     setInput("");
-    setTimeout(() => setNewTodoId(null), 400);
+    setTimeout(() => setNewTodoId(null), 300);
   }
 
-  const toggle = useCallback(
-    async (id: number) => {
-      const res = await fetch("/api/todos", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-      });
-      const updated = await res.json();
-      setTodos((prev) =>
-        prev.map((t) => (t.id === updated.id ? updated : t))
-      );
-    },
-    []
-  );
+  const toggle = useCallback(async (id: number) => {
+    const res = await fetch("/api/todos", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    const updated = await res.json();
+    setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+  }, []);
 
-  const remove = useCallback(
-    async (id: number) => {
-      setRemovingId(id);
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      await fetch("/api/todos", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-      });
-      setTodos((prev) => prev.filter((t) => t.id !== id));
-      setRemovingId(null);
-    },
-    []
-  );
+  const remove = useCallback(async (id: number) => {
+    setRemovingId(id);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await fetch("/api/todos", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    setTodos((prev) => prev.filter((t) => t.id !== id));
+    setRemovingId(null);
+  }, []);
 
   function handleDragStart(event: DragStartEvent) {
     setActiveDragId(event.active.id as number);
@@ -277,7 +330,6 @@ export default function Home() {
 
     const reordered = arrayMove(todos, oldIndex, newIndex);
 
-    // Calculate new float position
     let newPosition: number;
     if (newIndex === 0) {
       newPosition = (reordered[1]?.position ?? 0) - 1000.0;
@@ -289,13 +341,11 @@ export default function Home() {
         2;
     }
 
-    // Optimistic update
     const updatedTodos = reordered.map((t) =>
       t.id === active.id ? { ...t, position: newPosition } : t
     );
     setTodos(updatedTodos);
 
-    // Persist to server
     try {
       await fetch("/api/todos", {
         method: "PATCH",
@@ -303,7 +353,6 @@ export default function Home() {
         body: JSON.stringify({ id: active.id, position: newPosition }),
       });
     } catch {
-      // Rollback on failure
       setTodos(prevTodosRef.current);
     }
   }
@@ -313,23 +362,62 @@ export default function Home() {
     : null;
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-12 px-4">
-      <div className="max-w-lg mx-auto">
-        <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100 mb-8">
-          Todos
-        </h1>
+    <div
+      className="min-h-screen py-12 px-6 md:py-16 md:px-8"
+      style={{ backgroundColor: "var(--color-bg)" }}
+    >
+      <div className="max-w-[540px] mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <h1
+            className="font-bold"
+            style={{
+              fontSize: "32px",
+              color: "var(--color-text)",
+              letterSpacing: "-0.02em",
+            }}
+          >
+            Let's Get Stuff Done
+          </h1>
+          <ThemeToggle />
+        </div>
 
-        <form onSubmit={addTodo} className="flex gap-2 mb-6">
+        <form onSubmit={addTodo} className="flex gap-3 mb-8">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="What needs to be done?"
-            className="flex-1 px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="What's the plan, boss?"
+            className="flex-1 px-4 py-3 transition-all duration-200 outline-none"
+            style={{
+              backgroundColor: "var(--color-surface)",
+              border: "1px solid var(--color-border)",
+              borderRadius: "var(--radius-input)",
+              color: "var(--color-text)",
+              fontSize: "16px",
+            }}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = "var(--color-accent)";
+              e.currentTarget.style.boxShadow = "0 0 0 2px var(--color-accent)";
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = "var(--color-border)";
+              e.currentTarget.style.boxShadow = "none";
+            }}
           />
           <button
             type="submit"
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-5 py-3 font-semibold text-white transition-all duration-200"
+            style={{
+              backgroundColor: "var(--color-accent)",
+              borderRadius: "var(--radius-input)",
+              fontSize: "16px",
+            }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor = "var(--color-accent-hover)")
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor = "var(--color-accent)")
+            }
           >
             Add
           </button>
@@ -345,15 +433,11 @@ export default function Home() {
             items={todos.map((t) => t.id)}
             strategy={verticalListSortingStrategy}
           >
-            <ul className="space-y-2">
+            <ul className="flex flex-col gap-3">
               {todos.map((todo) => (
                 <div
                   key={todo.id}
-                  className={
-                    newTodoId === todo.id
-                      ? "animate-slide-in"
-                      : ""
-                  }
+                  className={newTodoId === todo.id ? "animate-slide-in" : ""}
                 >
                   <SortableTodo
                     todo={todo}
@@ -365,17 +449,25 @@ export default function Home() {
               ))}
             </ul>
           </SortableContext>
-          <DragOverlay dropAnimation={{
-            duration: 300,
-            easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
-          }}>
+          <DragOverlay
+            dropAnimation={{
+              duration: 200,
+              easing: "ease-out",
+            }}
+          >
             {activeTodo ? <DragOverlayContent todo={activeTodo} /> : null}
           </DragOverlay>
         </DndContext>
 
         {todos.length === 0 && (
-          <p className="text-center text-zinc-400 dark:text-zinc-600 mt-8">
-            No todos yet. Add one above!
+          <p
+            className="text-center mt-12"
+            style={{
+              color: "var(--color-text-secondary)",
+              fontSize: "16px",
+            }}
+          >
+            All clear! Time to relax... or add something wild.
           </p>
         )}
       </div>
