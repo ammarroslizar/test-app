@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0.0] - 2026-04-14
+
+### Added
+- Inline editing: double-click any todo text to edit in place (Enter saves, Escape cancels)
+- Expandable notes panel: click chevron to add context or details to any task
+- Notes persist to SQLite with new `notes` column
+- Airbnb-inspired design system (Plus Jakarta Sans, coral accent #FF385C, 12px card radius, layered shadows)
+- Light/dark mode toggle with smooth 300ms transition
+- DESIGN.md with full design token documentation
+
+### Changed
+- Grip handles now hidden by default, appear on hover (zero-width collapse)
+- Updated copy: "Let's Get Stuff Done" heading, "What's the plan, boss?" placeholder
+- Replaced overshoot spring animation with smooth Airbnb-style ease
+- Responsive heading size for mobile viewports
+
+### Fixed
+- Touch targets increased to 44px minimum (accessibility)
+- Added prefers-reduced-motion media query
+- Added focus-visible ring for keyboard navigation
+
 ## [0.2.0.0] - 2026-04-13
 
 ### Added
