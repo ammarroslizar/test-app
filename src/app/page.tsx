@@ -92,7 +92,7 @@ function SortableTodo({
       }`}
     >
       <button
-        className="cursor-grab active:cursor-grabbing touch-none p-1 -m-1 rounded-[var(--radius-input)] transition-colors duration-200"
+        className="cursor-grab active:cursor-grabbing touch-none p-2 -m-2 rounded-[var(--radius-input)] transition-colors duration-200 min-w-[44px] min-h-[44px] flex items-center justify-center"
         style={{
           color: "var(--color-text-disabled)",
         }}
@@ -103,7 +103,7 @@ function SortableTodo({
       </button>
       <button
         onClick={() => onToggle(todo.id)}
-        className="checkbox-btn w-5 h-5 rounded flex items-center justify-center transition-all duration-200 border-2"
+        className="checkbox-btn w-5 h-5 rounded flex items-center justify-center transition-all duration-200 border-2 relative after:absolute after:inset-[-12px] after:content-['']"
         style={{
           backgroundColor: todo.completed ? "var(--color-accent)" : "transparent",
           borderColor: todo.completed ? "var(--color-accent)" : "var(--color-border)",
@@ -138,7 +138,7 @@ function SortableTodo({
       </span>
       <button
         onClick={() => onRemove(todo.id)}
-        className="p-1 rounded-[var(--radius-input)] transition-all duration-200"
+        className="p-3 -m-2 rounded-[var(--radius-input)] transition-all duration-200"
         style={{ color: "var(--color-text-secondary)" }}
         onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-error)")}
         onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-text-secondary)")}
@@ -235,7 +235,7 @@ function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="p-2 rounded-[var(--radius-input)] transition-all duration-200"
+      className="p-3 rounded-[var(--radius-input)] transition-all duration-200"
       style={{ color: "var(--color-text-secondary)" }}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
     >
